@@ -47,17 +47,19 @@ it('lists the decision, outcome, receipt, confirmed completion, and exact reques
     row('4', { state: 'pending-approval' }),
     row('5', { approval: 'approved', state: 'unknown', outcome: { kind: 'unknown', code: 'authority-interrupted' } }),
     row('6', { state: 'canceled' }),
+    row('7', { approval: 'unattended', outcome: { kind: 'business-not-sent', code: 'broker-credential-unavailable' }, receipt }),
   ]
   const read = vi.fn(async () => ({ ok: true, value: { records } } as const))
   await act(async () => { render(<Records view="page" read={read} resolve={resolve} t={t} />) })
   expect(read).toHaveBeenCalledExactlyOnceWith(undefined, expect.any(AbortSignal))
   expect(records.map(({ id }) => facts(id))).toEqual([
-    ['Sent without approval by a rule', 'HTTP 201', 'Witness receipt recorded'],
+    ['Authorized by a rule', 'HTTP 201', 'Witness receipt recorded'],
     ['Denied', 'Not sent', 'Witness receipt recorded'],
     ['Tool: send', 'Approved', 'The tool reported an error', 'Witness receipt recorded', 'A lookup confirmed it completed'],
     ['Waiting for approval', 'No witness receipt'],
     ['Approved', 'Outcome unknown (authority-interrupted)', 'No witness receipt'],
     ['Canceled before a decision', 'Not sent', 'No witness receipt'],
+    ['Authorized by a rule', 'Not sent (broker-credential-unavailable)', 'Witness receipt recorded'],
   ])
   const request = document.querySelector(`[data-assistant-record="${id('1')}"] details`)
   expect(request?.hasAttribute('open')).toBe(false)

@@ -56,7 +56,7 @@
 
    > Show me the inventory, then set the pencil quantity to 8.
 
-   应返回包含 pencil 数量为 7 的列表，且读取没有业务审批卡片。数量更新为 8 的请求仍应在自己的审批卡片中等待。在 **Business records** 中，读取显示 **Sent without approval by a rule** 并保留见证凭证；更新显示 **Waiting for approval**。拒绝该更新即可结束练习，不再修改库存。
+   应返回包含 pencil 数量为 7 的列表，且读取没有业务审批卡片。数量更新为 8 的请求仍应在自己的审批卡片中等待。在 **Business records** 中，读取显示 **Authorized by a rule** 并保留见证凭证；更新显示 **Waiting for approval**。拒绝该更新即可结束练习，不再修改库存。
 
 ## 刚才发生了什么
 

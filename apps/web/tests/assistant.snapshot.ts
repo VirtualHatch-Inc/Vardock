@@ -862,6 +862,7 @@ it.skipIf(MODE === 'record' || process.platform === 'win32').for([
       await reported.getByRole('button', { name: 'Continue work', exact: true }).click()
       expect(await composer.innerText()).toBe(`Continue work ${workId}. Review the last report before acting.`)
       await composer.fill('')
+      const automaticOperationId = '270aedb8-c294-42bb-8e42-4fb91c3176dc'
       await page.route('**/api/assistant/workStatus', async (route) => {
         const response = await route.fetch()
         const envelope = await response.json() as { result: { value: { work: { id: string; status: string; operations?: unknown }[] } } }
@@ -870,14 +871,24 @@ it.skipIf(MODE === 'record' || process.platform === 'win32').for([
         row.status = 'unknown'
         row.operations = { kind: 'available', value: {
           pendingApprovals: 0, unknown: 0, businessCompletion: { pending: 0, unconfirmed: 0, succeeded: 1, failed: 0 },
-          business: [{ id: BUSINESS, action: 'register', dispatch: 'unconfirmed', completion: 'succeeded', canReconcile: false,
-            unattended: false, receiptId: 'japan-registration-42' }], truncated: false,
+          business: [
+            { id: BUSINESS, action: 'register', dispatch: 'unconfirmed', completion: 'succeeded', canReconcile: false,
+              unattended: false, receiptId: 'japan-registration-42' },
+            { id: automaticOperationId, action: 'register', dispatch: 'not-sent', completion: 'unconfirmed',
+              canReconcile: false, unattended: true },
+          ], truncated: false,
         } }
         await route.fulfill({ response, json: envelope })
       })
       await workStatus.getByRole('button', { name: 'Refresh status', exact: true }).click()
       const confirmed = workStatus.locator(`[data-assistant-work-id="${workId}"]`)
       await confirmed.getByText('External success confirmed', { exact: true }).first().waitFor()
+      const automaticOperation = confirmed.locator(`[data-assistant-operation-id="${automaticOperationId}"]`)
+      await automaticOperation.getByText('Request not sent', { exact: true }).waitFor()
+      await automaticOperation.getByText('Automatically authorized', { exact: true }).waitFor()
+      const manualOperation = confirmed.locator(`[data-assistant-operation-id="${BUSINESS}"]`)
+      await manualOperation.getByText('External success confirmed', { exact: true }).waitFor()
+      expect(await manualOperation.getByText('Automatically authorized', { exact: true }).count()).toBe(0)
       await confirmed.getByText('Report before the outcome check', { exact: true }).waitFor()
       expect(await confirmed.getByText('Work outcome unknown', { exact: true }).count()).toBe(0)
       expect(await confirmed.getByText('Inspect the work and check unresolved outcomes before continuing.', { exact: true }).count()).toBe(0)

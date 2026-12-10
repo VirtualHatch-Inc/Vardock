@@ -56,7 +56,7 @@ From the checkout root, run `pnpm install` and confirm that installation finishe
 
    > Show me the inventory, then set the pencil quantity to 8.
 
-   Expect a returned list containing pencil quantity 7 without a business approval card for the read. The update to 8 should still wait on its own approval card. In **Business records**, the read says **Sent without approval by a rule** and retains its witness receipt; the update says **Waiting for approval**. Decline the update to finish without another change.
+   Expect a returned list containing pencil quantity 7 without a business approval card for the read. The update to 8 should still wait on its own approval card. In **Business records**, the read says **Authorized by a rule** and retains its witness receipt; the update says **Waiting for approval**. Decline the update to finish without another change.
 
 ## What just happened
 
