@@ -9,7 +9,7 @@ import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import type { ConversationEntrance } from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { act, fireEvent } from '@testing-library/react'
+import { act, fireEvent, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { apply, inject } from '../src/client/index.ts'
 import { createStatusSource, type WorkStatusFrame } from '../src/client/status-source.ts'
@@ -170,7 +170,8 @@ it('shows approval and budget beside separate work and business outcomes, and ke
   fireEvent.click(view.getByRole('button', { name: 'Check outcome' }))
   expect(await view.findByText('External success confirmed')).toBeDefined()
   expect(view.getByText('Receipt broker-receipt-1')).toBeDefined()
-  expect(view.getByText('Sent without approval')).toBeDefined()
+  const external = within(view.getByRole('list', { name: 'External operations' }))
+  expect(external.getByText('Automatically authorized', { exact: true })).toBeDefined()
   expect(view.queryByText('Needs attention (1)')).toBeNull()
   expect(checkOutcome).toHaveBeenLastCalledWith(entrance, workId, operationId, expect.any(AbortSignal))
 
@@ -208,8 +209,14 @@ it('shows approval and budget beside separate work and business outcomes, and ke
   expect(view.getByText('Report before the outcome check · Work failed')).toBeDefined()
   expect(view.getByText(workerReport)).toBeDefined()
 
-  state = { ...state, authority: { kind: 'unavailable', code: 'configuration-evidence-unavailable' } }
+  state = snapshot('failed', { ...operation, dispatch: 'not-sent', canReconcile: false, unattended: true })
   await act(async () => { connection.publish(8) })
+  const notSent = within(view.getByRole('list', { name: 'External operations' }))
+  expect(await notSent.findByText('Request not sent', { exact: true })).toBeDefined()
+  expect(notSent.getByText('Automatically authorized', { exact: true })).toBeDefined()
+
+  state = { ...state, authority: { kind: 'unavailable', code: 'configuration-evidence-unavailable' } }
+  await act(async () => { connection.publish(9) })
   const witness = await view.findByText("The witness service is not confirming records. This request did not run or send anything. Check Vardock's services with pnpm vardock doctor. Vardock recovers automatically when the witness returns.")
   expect(witness.title).toBe('configuration-evidence-unavailable')
   expect(view.queryByText('Authority status unavailable (configuration-evidence-unavailable)')).toBeNull()
