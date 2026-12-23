@@ -60,6 +60,11 @@ it.skipIf(process.platform !== 'darwin')('prepares private role profiles and pre
       expect(extract('EnvironmentVariables.DSH_APPROVAL_SOCKET')).toBe(join(root, 'authority', 'approval.sock'))
     }
     expect(readFileSync(plist, 'utf8')).not.toContain('test-value')
+    for (const name of ['stdout.log', 'stderr.log']) {
+      const log = statSync(join(root, role, name))
+      expect(log.mode & 0o777).toBe(0o600)
+      expect(log.size).toBe(0)
+    }
   }
   const operation = join(root, 'authority', 'operation.sock')
   const authorityProfile = join(root, 'authority/profiles/operation-authority')

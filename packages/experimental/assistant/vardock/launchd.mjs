@@ -116,7 +116,8 @@ export default {
   engineCommand: 'container',
   backend: 'apple-vm',
   account: 'macOS',
-  logFiles: [],
+  // launchd creates missing log files with mode 0644; Umask applies only to the job's process.
+  logFiles: ['stdout.log', 'stderr.log'],
   jobKind: 'launch agents',
   listenerCommand: '/usr/sbin/lsof',
   hostCheck,
